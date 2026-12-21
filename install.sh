@@ -26,7 +26,7 @@ fi
 # Pre-flight check 3: Target revision check
 CURRENT_REF="$(cd "${TARGET_DIR}" && git describe --tags --always 2>/dev/null || echo "unknown")"
 echo "    Target Vikunja revision: ${CURRENT_REF}"
-TESTED_VIKUNJA_VERSIONS=("v2.7.0" "v2.7.1" "v2.8.0")
+TESTED_VIKUNJA_VERSIONS=("v2.7.0" "v2.7.1" "v2.8.0" "v2.9.1")
 IS_TESTED=false
 for ver in "${TESTED_VIKUNJA_VERSIONS[@]}"; do
     if [[ "${CURRENT_REF}" == *"${ver}"* ]]; then

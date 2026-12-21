@@ -166,7 +166,7 @@ index 0000000..7343ec8
 +	}
 +}
 diff --git a/frontend/src/components/misc/Icon.ts b/frontend/src/components/misc/Icon.ts
-index 7e40647..c015c55 100644
+index 609ffb2..8927e75 100644
 --- a/frontend/src/components/misc/Icon.ts
 +++ b/frontend/src/components/misc/Icon.ts
 @@ -52,6 +52,8 @@ import {
@@ -178,7 +178,7 @@ index 7e40647..c015c55 100644
  	faMinus,
  	faPaperclip,
  	faPaste,
-@@ -225,6 +227,8 @@ library.add(faCalendarCheck)
+@@ -227,6 +229,8 @@ library.add(faCalendarCheck)
  library.add(faFaceLaugh)
  library.add(faExclamation)
  library.add(faArrowUpRightFromSquare)
@@ -902,10 +902,10 @@ index 0000000..4f0520e
 +}
 +</style>
 diff --git a/frontend/src/components/project/views/ViewEditForm.vue b/frontend/src/components/project/views/ViewEditForm.vue
-index 529c9b6..3b689a0 100644
+index d4e7588..6c62283 100644
 --- a/frontend/src/components/project/views/ViewEditForm.vue
 +++ b/frontend/src/components/project/views/ViewEditForm.vue
-@@ -236,6 +236,9 @@ function handleBubbleSave(event: FocusEvent) {
+@@ -184,6 +184,9 @@ function handleBubbleSave(event: FocusEvent) {
  						<option value="kanban">
  							{{ $t('project.kanban.title') }}
  						</option>
@@ -917,10 +917,10 @@ index 529c9b6..3b689a0 100644
  			</template>
 diff --git a/frontend/src/components/tasks/partials/LocationSearchField.vue b/frontend/src/components/tasks/partials/LocationSearchField.vue
 new file mode 100644
-index 0000000..9eb2d49
+index 0000000..280a631
 --- /dev/null
 +++ b/frontend/src/components/tasks/partials/LocationSearchField.vue
-@@ -0,0 +1,487 @@
+@@ -0,0 +1,503 @@
 +<template>
 +	<div class="task-location-field">
 +		<!-- Saved Location: Compact tag matching other Vikunja tags/labels -->
@@ -1096,9 +1096,13 @@ index 0000000..9eb2d49
 +
 +async function loadLocation() {
 +	if (!props.taskId) return
++	const requestedTaskId = props.taskId
 +	try {
-+		savedLocation.value = await getTaskLocation(props.taskId)
++		const loc = await getTaskLocation(requestedTaskId)
++		if (props.taskId !== requestedTaskId) return
++		savedLocation.value = loc
 +	} catch {
++		if (props.taskId !== requestedTaskId) return
 +		savedLocation.value = null
 +		error(t('task.location.loadError'))
 +	}
@@ -1279,11 +1283,14 @@ index 0000000..9eb2d49
 +	display: flex;
 +	align-items: center;
 +	inline-size: 100%;
++	min-inline-size: 0;
++	min-block-size: 2rem;
 +}
 +
 +.location-tag-container {
 +	display: inline-flex;
 +	max-inline-size: 100%;
++	min-inline-size: 0;
 +}
 +
 +.location-tag {
@@ -1335,18 +1342,27 @@ index 0000000..9eb2d49
 +.location-autocomplete {
 +	position: relative;
 +	inline-size: 100%;
++	min-inline-size: 0;
++
++	:deep(.field.has-addons) {
++		min-inline-size: 0;
++
++		.control.is-expanded {
++			min-inline-size: 0;
++		}
++	}
 +}
 +
 +.is-marginless {
-+	margin-bottom: 0 !important;
++	margin-block-end: 0 !important;
 +}
 +
 +.location-suggestions-menu {
 +	position: absolute;
 +	inset-block-start: calc(100% + 4px);
-+	inset-inline-start: 0;
-+	min-inline-size: 260px;
-+	max-inline-size: 340px;
++	inset-inline-end: 0;
++	min-inline-size: max(100%, 220px);
++	max-inline-size: min(340px, 85vw);
 +	z-index: 100;
 +	max-block-size: 220px;
 +	overflow-y: auto;
@@ -1396,8 +1412,8 @@ index 0000000..9eb2d49
 +.location-searching-hint {
 +	position: absolute;
 +	inset-block-start: calc(100% + 4px);
-+	inset-inline-start: 0;
-+	min-inline-size: 200px;
++	inset-inline-end: 0;
++	min-inline-size: max(100%, 200px);
 +	z-index: 100;
 +	padding: 0.5rem 0.75rem;
 +	background: var(--scheme-main);
@@ -1409,7 +1425,7 @@ index 0000000..9eb2d49
 +}
 +</style>
 diff --git a/frontend/src/constants/projectView.ts b/frontend/src/constants/projectView.ts
-index 3ac1017..915d716 100644
+index aa1cbc3..bdc8c65 100644
 --- a/frontend/src/constants/projectView.ts
 +++ b/frontend/src/constants/projectView.ts
 @@ -1,12 +1,13 @@
@@ -1428,10 +1444,10 @@ index 3ac1017..915d716 100644
  
  export const DEFAULT_PROJECT_VIEW_SETTINGS = {
 diff --git a/frontend/src/i18n/lang/en.json b/frontend/src/i18n/lang/en.json
-index 1ff9657..7790437 100644
+index ca7b42f..8fccef6 100644
 --- a/frontend/src/i18n/lang/en.json
 +++ b/frontend/src/i18n/lang/en.json
-@@ -635,6 +635,13 @@
+@@ -656,6 +656,13 @@
        "bucketLimitReachedShort": "Limit reached",
        "bucketOptions": "Bucket options"
      },
@@ -1445,10 +1461,10 @@ index 1ff9657..7790437 100644
      "pseudo": {
        "favorites": {
          "title": "Favorites"
-@@ -1111,6 +1118,21 @@
-     }
-   },
-   "task": {
+@@ -1210,6 +1217,21 @@
+       "chooseAnotherProject": "Choose another project",
+       "defaultBucket": "{title} (default bucket)"
+     },
 +    "location": {
 +      "title": "Location",
 +      "searchPlaceholder": "Search for an address or place…",
@@ -1467,15 +1483,7 @@ index 1ff9657..7790437 100644
      "new": "Create a task",
      "createSuccess": "The task was successfully created.",
      "bulkCreateUnexpectedResponse": "The server returned an unexpected number of created tasks.",
-@@ -1183,6 +1205,7 @@
-         "moveProject": "Move",
-         "duplicate": "Duplicate",
-         "color": "Set Color",
-+        "location": "Set Location",
-         "delete": "Delete",
-         "favorite": "Add to Favorites",
-         "unfavorite": "Remove from Favorites"
-@@ -1191,6 +1214,7 @@
+@@ -1284,6 +1306,7 @@
      "attributes": {
        "assignees": "Assignees",
        "color": "Color",
@@ -1484,7 +1492,7 @@ index 1ff9657..7790437 100644
        "createdBy": "Created By",
        "description": "Description",
 diff --git a/frontend/src/views/project/ProjectView.vue b/frontend/src/views/project/ProjectView.vue
-index b6461c6..1c8c354 100644
+index faf4331..1655b82 100644
 --- a/frontend/src/views/project/ProjectView.vue
 +++ b/frontend/src/views/project/ProjectView.vue
 @@ -15,7 +15,9 @@ import ProjectGantt from '@/components/project/views/ProjectGantt.vue'
@@ -1497,18 +1505,9 @@ index b6461c6..1c8c354 100644
  import {saveProjectToHistory} from '@/modules/projectHistory'
  import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
  
-@@ -46,7 +48,7 @@ watch(
- 			baseStore.setCurrentProject(null)
- 			return
- 		}
--		
-+
- 		baseStore.setCurrentProject(newCurrentProject, newViewId)
- 	}, {
- 		deep: true,
-@@ -128,4 +130,10 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
- 		:is-loading-project="isLoadingProject"
+@@ -132,4 +134,10 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
  		:view-id
+ 		:view="currentView"
  	/>
 +	<ProjectViewMap
 +		v-if="(currentView?.view_kind as ProjectViewKind) === PROJECT_VIEW_KINDS.MAP"
@@ -1518,52 +1517,32 @@ index b6461c6..1c8c354 100644
 +	/>
  </template>
 diff --git a/frontend/src/views/tasks/TaskDetailView.vue b/frontend/src/views/tasks/TaskDetailView.vue
-index 9fb3b82..a9de030 100644
+index 2a401b1..efca8e5 100644
 --- a/frontend/src/views/tasks/TaskDetailView.vue
 +++ b/frontend/src/views/tasks/TaskDetailView.vue
-@@ -338,6 +338,27 @@
- 								/>
- 							</div>
- 						</CustomTransition>
-+						<CustomTransition
-+							name="flash-background"
-+							appear
-+						>
-+							<div
-+								v-if="activeFields.location"
-+								class="column"
-+							>
-+								<!-- Location -->
-+								<div class="detail-title">
-+									<Icon icon="map-marker-alt" />
-+									{{ $t('task.location.title') }}
-+								</div>
-+								<LocationSearchField
-+									:ref="e => setFieldRef('location', e)"
-+									:task-id="taskId"
-+									:disabled="!canWrite"
-+									@cleared="activeFields.location = false"
-+								/>
-+							</div>
-+						</CustomTransition>
- 					</div>
- 
- 					<!-- Labels -->
-@@ -523,6 +544,13 @@
- 						>
- 							{{ $t('task.detail.actions.color') }}
- 						</XButton>
-+						<XButton
-+							variant="secondary"
+@@ -498,6 +498,21 @@
+ 								:color="color"
+ 							/>
+ 						</TaskPropertyRow>
++
++						<TaskPropertyRow
++							name="location"
 +							icon="map-marker-alt"
-+							@click="setFieldActive('location')"
++							:label="$t('task.attributes.location')"
++							:is-set="isSet.location"
++							:can-write="canWrite"
 +						>
-+							{{ $t('task.detail.actions.location') }}
-+						</XButton>
- 						
- 						<span class="action-heading">{{ $t('task.detail.management') }}</span>
++							<LocationSearchField
++								:task-id="taskId"
++								:disabled="!canWrite"
++								@updated="hasLocation = Boolean($event)"
++								@cleared="hasLocation = false"
++							/>
++						</TaskPropertyRow>
+ 					</dl>
  
-@@ -684,6 +712,8 @@ import Description from '@/components/tasks/partials/Description.vue'
+ 					<!-- Created / Updated [by] -->
+@@ -553,6 +568,8 @@ import Description from '@/components/tasks/partials/Description.vue'
  import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
  import EditLabels from '@/components/tasks/partials/EditLabels.vue'
  import Heading from '@/components/tasks/partials/Heading.vue'
@@ -1572,46 +1551,43 @@ index 9fb3b82..a9de030 100644
  import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
  import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
  import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
-@@ -1003,6 +1033,7 @@ type FieldType =
- 	| 'dueDate'
- 	| 'endDate'
- 	| 'labels'
-+	| 'location'
- 	| 'moveProject'
- 	| 'percentDone'
- 	| 'priority'
-@@ -1019,6 +1050,7 @@ const activeFields: { [type in FieldType]: boolean } = reactive({
- 	dueDate: false,
- 	endDate: false,
- 	labels: false,
-+	location: false,
- 	moveProject: false,
- 	percentDone: false,
- 	priority: false,
-@@ -1044,6 +1076,13 @@ function setActiveFields() {
- 	activeFields.repeatAfter = (task.value.repeat_after ?? 0) > 0
- 		|| task.value.repeat_mode !== TASK_REPEAT_MODES.REPEAT_MODE_DEFAULT
- 	activeFields.startDate = Boolean(parseDateOrNull(task.value.start_date))
-+	if (task.value.id) {
-+		getTaskLocation(task.value.id).then((loc) => {
-+			if (loc) {
-+				activeFields.location = true
-+			}
-+		}).catch(() => {})
-+	}
+@@ -904,6 +921,11 @@ function resetSections() {
+ 	revealSectionsWithData()
  }
  
- watch(taskQuery.task, async (loaded, previous) => {
-@@ -1081,6 +1120,7 @@ const activeFieldElements: { [id in FieldType]: HTMLElement | null } = reactive(
- 	dueDate: null,
- 	endDate: null,
- 	labels: null,
-+	location: null,
- 	moveProject: null,
- 	percentDone: null,
- 	priority: null,
++const hasLocation = ref(false)
++watch(() => props.taskId, () => {
++	hasLocation.value = false
++})
++
+ const isSet = computed(() => ({
+ 	assignees: (task.value.assignees?.length ?? 0) > 0,
+ 	labels: (task.value.labels?.length ?? 0) > 0,
+@@ -916,6 +938,7 @@ const isSet = computed(() => ({
+ 	repeatAfter: (task.value.repeat_after ?? 0) > 0
+ 		|| task.value.repeat_mode !== TASK_REPEAT_MODES.REPEAT_MODE_DEFAULT,
+ 	color: Boolean(color.value),
++	location: hasLocation.value,
+ }))
+ const hasAnyProperty = computed(() => Object.values(isSet.value).some(Boolean))
+ 
+@@ -947,6 +970,14 @@ watch(taskQuery.task, async (loaded, previous) => {
+ 	if (loaded.id !== previous?.id) {
+ 		seedTask(loaded)
+ 		resetSections()
++		if (!canWrite.value && loaded.id) {
++			const loadedId = loaded.id
++			getTaskLocation(loadedId).then((loc) => {
++				if (props.taskId === loadedId) {
++					hasLocation.value = Boolean(loc)
++				}
++			}).catch(() => {})
++		}
+ 	} else {
+ 		followServerFields(loaded, previous)
+ 		revealSectionsWithData()
 diff --git a/pkg/models/project_view.go b/pkg/models/project_view.go
-index 4fe4abd..e2f5cd0 100644
+index ada0692..5d098b6 100644
 --- a/pkg/models/project_view.go
 +++ b/pkg/models/project_view.go
 @@ -44,6 +44,8 @@ func (p *ProjectViewKind) MarshalJSON() ([]byte, error) {
@@ -1711,7 +1687,7 @@ index 964c638..35979cb 100644
 +	}
 +}
 diff --git a/pkg/routes/static.go b/pkg/routes/static.go
-index b88b90b..e82eafe 100644
+index 44967a3..7d3d471 100644
 --- a/pkg/routes/static.go
 +++ b/pkg/routes/static.go
 @@ -49,6 +49,7 @@ const (
