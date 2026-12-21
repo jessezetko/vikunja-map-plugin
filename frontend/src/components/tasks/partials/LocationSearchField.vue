@@ -173,9 +173,13 @@ const mapUrl = computed(() => {
 
 async function loadLocation() {
 	if (!props.taskId) return
+	const requestedTaskId = props.taskId
 	try {
-		savedLocation.value = await getTaskLocation(props.taskId)
+		const loc = await getTaskLocation(requestedTaskId)
+		if (props.taskId !== requestedTaskId) return
+		savedLocation.value = loc
 	} catch {
+		if (props.taskId !== requestedTaskId) return
 		savedLocation.value = null
 		error(t('task.location.loadError'))
 	}
@@ -356,11 +360,14 @@ onBeforeUnmount(() => {
 	display: flex;
 	align-items: center;
 	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2rem;
 }
 
 .location-tag-container {
 	display: inline-flex;
 	max-inline-size: 100%;
+	min-inline-size: 0;
 }
 
 .location-tag {
@@ -412,18 +419,27 @@ onBeforeUnmount(() => {
 .location-autocomplete {
 	position: relative;
 	inline-size: 100%;
+	min-inline-size: 0;
+
+	:deep(.field.has-addons) {
+		min-inline-size: 0;
+
+		.control.is-expanded {
+			min-inline-size: 0;
+		}
+	}
 }
 
 .is-marginless {
-	margin-bottom: 0 !important;
+	margin-block-end: 0 !important;
 }
 
 .location-suggestions-menu {
 	position: absolute;
 	inset-block-start: calc(100% + 4px);
-	inset-inline-start: 0;
-	min-inline-size: 260px;
-	max-inline-size: 340px;
+	inset-inline-end: 0;
+	min-inline-size: max(100%, 220px);
+	max-inline-size: min(340px, 85vw);
 	z-index: 100;
 	max-block-size: 220px;
 	overflow-y: auto;
@@ -473,8 +489,8 @@ onBeforeUnmount(() => {
 .location-searching-hint {
 	position: absolute;
 	inset-block-start: calc(100% + 4px);
-	inset-inline-start: 0;
-	min-inline-size: 200px;
+	inset-inline-end: 0;
+	min-inline-size: max(100%, 200px);
 	z-index: 100;
 	padding: 0.5rem 0.75rem;
 	background: var(--scheme-main);

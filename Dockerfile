@@ -1,10 +1,10 @@
 # Multi-stage Dockerfile to build Vikunja with the Maps & Location Plugin
 # No local Go or Node.js toolchain required on the host.
 
-ARG VIKUNJA_REF=v2.8.0
+ARG VIKUNJA_REF=v2.9.1
 
 # Stage 1: Build Frontend with Leaflet and Maps Components
-FROM node:24-alpine AS frontend-builder
+FROM node:26-alpine AS frontend-builder
 WORKDIR /app
 ARG VIKUNJA_REF
 RUN apk add --no-cache git
@@ -18,6 +18,8 @@ RUN git apply /tmp/vikunja-core-maps.patch
 COPY plugins/maps/main.go /app/plugins/maps/main.go
 
 WORKDIR /app/frontend
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+ENV CYPRESS_INSTALL_BINARY=0
 RUN npm install -g corepack && corepack enable && \
     pnpm install --frozen-lockfile && \
     pnpm add leaflet@^1.9.4 && \
